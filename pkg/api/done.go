@@ -12,7 +12,7 @@ import (
 func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		writeError(w, http.StatusOK, "id is required")
+		writeError(w, http.StatusBadRequest, "id is required")
 		return
 	}
 	if err := db.DeleteTask(id); err != nil {
@@ -29,7 +29,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 	}
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		writeError(w, http.StatusOK, "id is required")
+		writeError(w, http.StatusBadRequest, "id is required")
 		return
 	}
 	task, err := db.GetTask(id)
@@ -43,7 +43,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 		var next string
 		next, err = NextDate(time.Now(), task.Date, task.Repeat)
 		if err != nil {
-			writeError(w, http.StatusOK, err.Error())
+			writeError(w, http.StatusBadRequest, err.Error())
 			return
 		}
 		err = db.UpdateDate(next, id)
@@ -57,7 +57,7 @@ func doneTaskHandler(w http.ResponseWriter, r *http.Request) {
 
 func taskActionError(w http.ResponseWriter, err error, message string) {
 	if errors.Is(err, sql.ErrNoRows) {
-		writeError(w, http.StatusOK, "task not found")
+		writeError(w, http.StatusNotFound, "task not found")
 		return
 	}
 	writeError(w, http.StatusInternalServerError, message)

@@ -1,6 +1,6 @@
 # Планировщик задач
 
-Веб-приложение на Go для ведения списка задач. Задачи можно добавлять, искать, редактировать, отмечать выполненными и удалять. Данные хранятся в SQLite.
+Планировщик на Go с поиском и повторяющимися задачами. Данные хранятся в SQLite.
 
 ## Задания со звёздочкой
 
@@ -20,20 +20,20 @@ go run .
 
 Откройте http://localhost:7540. По умолчанию сервер создаёт файл `scheduler.db` и не требует пароля.
 
-Чтобы запустить сервер на http://localhost:8080 с паролем и отдельной базой, выполните команду ниже.
+Для запуска с паролем на http://localhost:8080 задайте переменные окружения.
 
 ```bash
-TODO_PORT=8080 TODO_DBFILE=/tmp/scheduler.db TODO_PASSWORD=example-password go run .
+TODO_PORT=8080 TODO_DBFILE=/tmp/scheduler.db TODO_PASSWORD=example123 go run .
 ```
 
 ## Тесты
 
-В `tests/settings.go` уже заданы `FullNextDate = true`, `Search = true` и пустой `Token`. Порт и путь к базе задаются в командах ниже.
+В `tests/settings.go` включены `FullNextDate` и `Search`, заполнен `Token`. Тестовый пароль — `example123`.
 
-`TestTasks` удаляет все задачи из базы. Запустите сервер с отдельной тестовой базой в первом терминале.
+Запустите сервер с отдельной базой. `TestTasks` удаляет из неё все задачи.
 
 ```bash
-TODO_PASSWORD= TODO_DBFILE=/tmp/todo-test.db TODO_PORT=17550 go run .
+TODO_PASSWORD=example123 TODO_DBFILE=/tmp/todo-test.db TODO_PORT=17550 go run .
 ```
 
 Во втором терминале запустите тесты.

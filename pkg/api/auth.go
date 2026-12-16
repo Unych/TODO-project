@@ -11,6 +11,8 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
+var password = os.Getenv("TODO_PASSWORD")
+
 type tokenClaims struct {
 	PasswordHash string `json:"password_hash"`
 	jwt.RegisteredClaims
@@ -32,9 +34,8 @@ func signInHandler(w http.ResponseWriter, r *http.Request) {
 	if !readJSON(w, r, &input) {
 		return
 	}
-	password := os.Getenv("TODO_PASSWORD")
 	if password == "" || subtle.ConstantTimeCompare([]byte(input.Password), []byte(password)) != 1 {
-		writeError(w, http.StatusOK, "invalid password")
+		writeError(w, http.StatusUnauthorized, "invalid password")
 		return
 	}
 	claims := tokenClaims{
@@ -51,7 +52,6 @@ func signInHandler(w http.ResponseWriter, r *http.Request) {
 
 func auth(next http.HandlerFunc) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		password := os.Getenv("TODO_PASSWORD")
 		if password == "" {
 			next(w, r)
 			return

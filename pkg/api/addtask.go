@@ -29,11 +29,11 @@ func validateTask(task *db.Task) error {
 		return fmt.Errorf("title is required")
 	}
 	now := time.Now()
-	today := now.Format(dateFormat)
+	today := now.Format(db.DateFormat)
 	if task.Date == "" {
 		task.Date = today
 	}
-	if _, err := time.Parse(dateFormat, task.Date); err != nil {
+	if _, err := time.Parse(db.DateFormat, task.Date); err != nil {
 		return fmt.Errorf("invalid date")
 	}
 	if task.Repeat != "" {
@@ -56,7 +56,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if err := validateTask(&task); err != nil {
-		writeError(w, http.StatusOK, err.Error())
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	id, err := db.AddTask(&task)

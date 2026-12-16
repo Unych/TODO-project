@@ -9,7 +9,7 @@ import (
 func getTaskHandler(w http.ResponseWriter, r *http.Request) {
 	id := r.URL.Query().Get("id")
 	if id == "" {
-		writeError(w, http.StatusOK, "id is required")
+		writeError(w, http.StatusBadRequest, "id is required")
 		return
 	}
 	task, err := db.GetTask(id)
@@ -26,11 +26,11 @@ func updateTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if task.ID == "" {
-		writeError(w, http.StatusOK, "id is required")
+		writeError(w, http.StatusBadRequest, "id is required")
 		return
 	}
 	if err := validateTask(&task); err != nil {
-		writeError(w, http.StatusOK, err.Error())
+		writeError(w, http.StatusBadRequest, err.Error())
 		return
 	}
 	if err := db.UpdateTask(&task); err != nil {

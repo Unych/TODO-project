@@ -6,12 +6,12 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/Unych/TODO-project/pkg/db"
 )
 
-const dateFormat = "20060102"
-
 func NextDate(now time.Time, dstart, repeat string) (string, error) {
-	date, err := time.Parse(dateFormat, dstart)
+	date, err := time.Parse(db.DateFormat, dstart)
 	if err != nil {
 		return "", fmt.Errorf("invalid date: %w", err)
 	}
@@ -41,7 +41,7 @@ func NextDate(now time.Time, dstart, repeat string) (string, error) {
 			return "", fmt.Errorf("date out of range")
 		}
 		if date.After(today) {
-			return date.Format(dateFormat), nil
+			return date.Format(db.DateFormat), nil
 		}
 	}
 }
@@ -74,7 +74,7 @@ func nextCalendarDate(today, date time.Time, parts []string) (string, error) {
 				day = 7
 			}
 			if weekdays[day] && next.Year() <= 9999 {
-				return next.Format(dateFormat), nil
+				return next.Format(db.DateFormat), nil
 			}
 		}
 		return "", fmt.Errorf("date out of range")
@@ -103,7 +103,7 @@ func nextCalendarDate(today, date time.Time, parts []string) (string, error) {
 		}
 		last := time.Date(date.Year(), date.Month()+1, 0, 0, 0, 0, 0, time.UTC).Day()
 		if days[date.Day()] || (days[-1] && date.Day() == last) || (days[-2] && date.Day() == last-1) {
-			return date.Format(dateFormat), nil
+			return date.Format(db.DateFormat), nil
 		}
 	}
 	return "", fmt.Errorf("no matching date")
@@ -118,7 +118,7 @@ func nextDateHandler(w http.ResponseWriter, r *http.Request) {
 	now := time.Now()
 	if value := r.FormValue("now"); value != "" {
 		var err error
-		now, err = time.Parse(dateFormat, value)
+		now, err = time.Parse(db.DateFormat, value)
 		if err != nil {
 			http.Error(w, "invalid current date", http.StatusBadRequest)
 			return

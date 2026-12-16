@@ -9,12 +9,19 @@ import (
 )
 
 func main() {
+	if err := run(); err != nil {
+		log.Print(err)
+		os.Exit(1)
+	}
+}
+
+func run() error {
 	dbFile := os.Getenv("TODO_DBFILE")
 	if dbFile == "" {
 		dbFile = "scheduler.db"
 	}
 	if err := db.Init(dbFile); err != nil {
-		log.Fatal(err)
+		return err
 	}
 	defer db.Close()
 
@@ -24,7 +31,5 @@ func main() {
 	}
 
 	log.Printf("Server listening on http://localhost:%s", port)
-	if err := server.Run(port); err != nil {
-		log.Fatal(err)
-	}
+	return server.Run(port)
 }

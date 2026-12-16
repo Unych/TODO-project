@@ -5,6 +5,8 @@ import (
 	"time"
 )
 
+const DateFormat = "20060102"
+
 type Task struct {
 	ID      string `json:"id"`
 	Date    string `json:"date"`
@@ -30,7 +32,7 @@ func Tasks(limit int, search string) ([]*Task, error) {
 	if search != "" {
 		if date, err := time.Parse("02.01.2006", search); err == nil {
 			query += " WHERE date = ?"
-			args = append(args, date.Format("20060102"))
+			args = append(args, date.Format(DateFormat))
 		} else {
 			query += " WHERE instr(title, ?) > 0 OR instr(comment, ?) > 0"
 			args = append(args, search, search)
